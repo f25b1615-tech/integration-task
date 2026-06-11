@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integration Area Visualizer</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body { font-family: sans-serif; text-align: center; background: #f4f4f9; padding: 20px; }
+        #plot { width: 100%; max-width: 700px; margin: 0 auto; background: white; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .controls { margin-top: 20px; background: white; padding: 15px; display: inline-block; border-radius: 8px; }
+        input { width: 60px; padding: 5px; margin: 0 10px; }
+        button { padding: 8px 15px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Integration: Area Under $y = x^2$</h2>
+    <div id="plot"></div>
+    <div class="controls">
+        Lower Bound (a): <input type="number" id="lower" value="1" step="0.1">
+        Upper Bound (b): <input type="number" id="upper" value="4" step="0.1">
+        <button onclick="updatePlot()">Calculate Area</button>
+        <p id="result">Area: 21.00</p>
+    </div>
+
+    <script>
+        function updatePlot() {
+            const a = parseFloat(document.getElementById('lower').value);
+            const b = parseFloat(document.getElementById('upper').value);
+            
+            let xValues = [], yValues = [], xFill = [], yFill = [];
+            for (let x = 0; x <= 6; x += 0.1) {
+                xValues.push(x);
+                yValues.push(x * x);
+                if (x >= a && x <= b) {
+                    xFill.push(x);
+                    yFill.push(x * x);
+                }
+            }
+
+            const trace1 = { x: xValues, y: yValues, type: 'scatter', mode: 'lines', name: 'y = x²' };
+            const trace2 = { x: xFill, y: yFill, fill: 'tozeroy', type: 'scatter', mode: 'none', name: 'Area', fillcolor: 'rgba(0, 123, 255, 0.3)' };
+
+            const layout = { title: 'Visualizing Integration', xaxis: {title: 'x'}, yaxis: {title: 'y'} };
+            Plotly.newPlot('plot', [trace1, trace2], layout);
+            
+            const area = (Math.pow(b, 3)/3) - (Math.pow(a, 3)/3);
+            document.getElementById('result').innerText = `Area: ${area.toFixed(2)}`;
+        }
+        updatePlot();
+    </script>
+</body>
+</html>
